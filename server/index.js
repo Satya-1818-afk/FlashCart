@@ -1,29 +1,17 @@
-
 import express from "express";
 import "dotenv/config";
 import { connectDB, state, db } from "./db.js";
+import { seed } from "./catalog.js";
 await connectDB();
 const app = express();
-const PORT = process.env.PORT || 4104;
+const PORT = Number(process.env.PORT || 4104);
 app.use(express.json());
-
-app.get("/", (req, res) => {
-    res.send("Welcome to FlashCart");
-});
-
+app.get("/", (req, res) => res.send("Welcome to FlashCart"));
 app.get("/health", async (req, res) => {
     await db.command({ ping: 1 });
-    res.json({
-        app: "flashcart",
-        ok: true
-    });
+    res.json({ app: "flashcart", ok: true });
 });
-
-const products = [
-    { sku: "wave", title: "Wave Pro", price: 5999, sale: 3699, stock: 8 },
-    { sku: "tempo", title: "Tempo One", price: 7499, sale: 4999, stock: 1 }
-];
-await state.updateOne({ _id: "store" }, { $setOnInsert: { products } }, { upsert: true });
+await seed();
 app.get("/api/products", async (req, res) => {
     const store = await state.findOne({ _id: "store" });
     res.json(store.products);
