@@ -2,6 +2,7 @@ import express from "express";
 import "dotenv/config";
 import { connectDB, state, db } from "./db.js";
 import { seed } from "./catalog.js";
+import { productRoutes } from "./products.js";
 await connectDB();
 const app = express();
 const PORT = Number(process.env.PORT || 4104);
@@ -12,14 +13,5 @@ app.get("/health", async (req, res) => {
     res.json({ app: "flashcart", ok: true });
 });
 await seed();
-app.get("/api/products", async (req, res) => {
-    const store = await state.findOne({ _id: "store" });
-    res.json(store.products);
-});
-app.get("/api/products/:sku", async (req, res) => {
-    const store = await state.findOne({ _id: "store" });
-    const product = store.products.find(p => p.sku === req.params.sku);
-    if (!product) return res.status(404).json({ error: "Product not found" });
-    res.json(product);
-});
+productRoutes(app);
 app.listen(PORT, "127.0.0.1", () => console.log(`Server running on port ${PORT}`));

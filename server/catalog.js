@@ -57,7 +57,7 @@ export async function seed() {
     { $setOnInsert: { products, rev: 0, orders: [], outbox: [] } },
     { upsert: true },
   );
-  // Upgrade only the Day 2 learning document once.
+ 
   await state.updateOne({ _id: "store", rev: { $exists: false } },
     { $set: { products, rev: 0, orders: [], outbox: [] } });
 }
